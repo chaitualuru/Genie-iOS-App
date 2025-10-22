@@ -30,8 +30,8 @@ class ProfileViewController: UIViewController {
     var emailAddress: String!
     override func viewDidLoad() {
         super.viewDidLoad()
-        UIApplication.sharedApplication().statusBarStyle = UIStatusBarStyle.LightContent
-        self.whiteViewHeightConstraint.constant = UIScreen.mainScreen().bounds.height * 0.6
+        UIApplication.shared.statusBarStyle = UIStatusBarStyle.lightContent
+        self.whiteViewHeightConstraint.constant = UIScreen.main.bounds.height * 0.6
         
         self.ref = Firebase(url:"https://getgenie.firebaseio.com/")
         
@@ -61,23 +61,23 @@ class ProfileViewController: UIViewController {
         
         let navItem = UINavigationItem(title: "")
         self.navBar.pushNavigationItem(navItem, animated: true)
-        self.navBar.setBackgroundImage(UIImage(), forBarMetrics: .Default)
+        self.navBar.setBackgroundImage(UIImage(), for: .default)
         self.navBar.shadowImage = UIImage()
 
 
-        navItem.leftBarButtonItem = UIBarButtonItem(image: UIImage(named: "cancel.png"), landscapeImagePhone: UIImage(named: "cancel.png"), style: UIBarButtonItemStyle.Plain, target: self, action: "closeProfileVC:")
+        navItem.leftBarButtonItem = UIBarButtonItem(image: UIImage(named: "cancel.png"), landscapeImagePhone: UIImage(named: "cancel.png"), style: UIBarButtonItemStyle.plain, target: self, action: #selector(closeProfileVC(_:)))
         self.navBar.barTintColor = UIColor(red: (98/255.0), green: (90/255.0), blue: (151/255.0), alpha: 1.0)
         
         // --------------------------------------------------------------------------------------
 
         // Dismiss keyboard on tap --------------------------------------------------------------
-        
-        let tap: UITapGestureRecognizer = UITapGestureRecognizer(target: self, action: "dismissKeyboard")
+
+        let tap: UITapGestureRecognizer = UITapGestureRecognizer(target: self, action: #selector(dismissKeyboard))
         view.addGestureRecognizer(tap)
-            
-        self.profileImgTop.constant = 0.3 * 0.3 * UIScreen.mainScreen().bounds.height
-       
-        let lineColor = UIColor.lightGrayColor()
+
+        self.profileImgTop.constant = 0.3 * 0.3 * UIScreen.main.bounds.height
+
+        let lineColor = UIColor.lightGray
         
         userMobile.layer.addBorder(UIRectEdge.Bottom, color: lineColor, thickness: 0.5)
         userEmail.layer.addBorder(UIRectEdge.Bottom, color: lineColor, thickness: 0.5)
@@ -88,7 +88,7 @@ class ProfileViewController: UIViewController {
         performSegueWithIdentifier("SIGN_OUT", sender: nil)
     }
     
-    func closeProfileVC(sender: UIButton) {
+    @objc func closeProfileVC(_ sender: UIButton) {
         self.dismissViewControllerAnimated(true, completion: nil)
     }
     
@@ -113,7 +113,7 @@ extension CALayer {
             border.frame = CGRectMake(0, 0, CGRectGetHeight(self.frame), thickness)
             break
         case UIRectEdge.Bottom:
-            border.frame = CGRectMake(0, CGRectGetHeight(self.frame) - thickness, UIScreen.mainScreen().bounds.width, thickness)
+            border.frame = CGRectMake(0, CGRectGetHeight(self.frame) - thickness, UIScreen.main.bounds.width, thickness)
             break
         case UIRectEdge.Left:
             border.frame = CGRectMake(0, 0, thickness, CGRectGetHeight(self.frame))

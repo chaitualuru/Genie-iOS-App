@@ -23,38 +23,38 @@ public class EZSwipeController: UIViewController {
     public struct Constants {
         public static var Orientation: UIInterfaceOrientation {
             get {
-                return UIApplication.sharedApplication().statusBarOrientation
+                return UIApplication.shared.statusBarOrientation
             }
         }
         public static var ScreenWidth: CGFloat {
             get {
                 if UIInterfaceOrientationIsPortrait(Orientation) {
-                    return UIScreen.mainScreen().bounds.size.width
+                    return UIScreen.main.bounds.size.width
                 } else {
-                    return UIScreen.mainScreen().bounds.size.height
+                    return UIScreen.main.bounds.size.height
                 }
             }
         }
         public static var ScreenHeight: CGFloat {
             get {
                 if UIInterfaceOrientationIsPortrait(Orientation) {
-                    return UIScreen.mainScreen().bounds.size.height
+                    return UIScreen.main.bounds.size.height
                 } else {
-                    return UIScreen.mainScreen().bounds.size.width
+                    return UIScreen.main.bounds.size.width
                 }
             }
         }
         public static var StatusBarHeight: CGFloat {
             get {
-                return UIApplication.sharedApplication().statusBarFrame.height
+                return UIApplication.shared.statusBarFrame.height
             }
         }
         public static var ScreenHeightWithoutStatusBar: CGFloat {
             get {
                 if UIInterfaceOrientationIsPortrait(Orientation) {
-                    return UIScreen.mainScreen().bounds.size.height - StatusBarHeight
+                    return UIScreen.main.bounds.size.height - StatusBarHeight
                 } else {
-                    return UIScreen.mainScreen().bounds.size.width - StatusBarHeight
+                    return UIScreen.main.bounds.size.width - StatusBarHeight
                 }
             }
         }
@@ -111,7 +111,7 @@ public class EZSwipeController: UIViewController {
         var navBars = [UINavigationBar]()
         for index in 0..<pageTitles.count {
             let navigationBar = UINavigationBar(frame: CGRect(x: 0, y: 0, width: Constants.ScreenWidth, height: Constants.navigationBarHeight))
-            navigationBar.barStyle = UIBarStyle.Default
+            navigationBar.barStyle = UIBarStyle.default
             navigationBar.barTintColor = Constants.lightGrayColor
 
             let navigationItem = UINavigationItem(title: pageTitles[index])
@@ -153,11 +153,11 @@ public class EZSwipeController: UIViewController {
                     for item in nav.items! {
                         if let leftButton = item.leftBarButtonItem {
                             leftButton.target = self
-                            leftButton.action = "clickedLeftButton"
+                            leftButton.action = #selector(clickedLeftButton)
                         }
                         if let rightButton = item.rightBarButtonItem {
                             rightButton.target = self
-                            rightButton.action = "clickedRightButton"
+                            rightButton.action = #selector(clickedRightButton)
                         }
                     }
                 }
@@ -201,7 +201,7 @@ public class EZSwipeController: UIViewController {
             pageViewControllerH = Constants.ScreenHeightWithoutStatusBar
         }
         pageViewController.view.frame = CGRect(x: 0, y: pageViewControllerY, width: Constants.ScreenWidth, height: pageViewControllerH)
-        pageViewController.view.backgroundColor = UIColor.clearColor()
+        pageViewController.view.backgroundColor = UIColor.clear
         addChildViewController(pageViewController)
         view.addSubview(pageViewController.view)
         pageViewController.didMoveToParentViewController(self)

@@ -22,12 +22,12 @@ class SignInViewController: UIViewController, UITextFieldDelegate {
     var ref: Firebase!
     
     override func viewWillDisappear(animated: Bool) {
-        UIApplication.sharedApplication().statusBarStyle = UIStatusBarStyle.LightContent
+        UIApplication.shared.statusBarStyle = UIStatusBarStyle.lightContent
     }
-    
+
     override func viewDidLoad() {
         super.viewDidLoad()
-        UIApplication.sharedApplication().setStatusBarStyle(UIStatusBarStyle.Default, animated: true)
+        UIApplication.shared.setStatusBarStyle(UIStatusBarStyle.default, animated: true)
 
         
         ref = Firebase(url:"https://getgenie.firebaseio.com/")
@@ -45,19 +45,19 @@ class SignInViewController: UIViewController, UITextFieldDelegate {
             self.navBar.titleTextAttributes = attributes
         }
         
-        navItem.leftBarButtonItem = UIBarButtonItem(image: UIImage(named: "cancel.png"), landscapeImagePhone: UIImage(named: "cancel.png"), style: UIBarButtonItemStyle.Plain, target: self, action: "cancelSignIn:")
+        navItem.leftBarButtonItem = UIBarButtonItem(image: UIImage(named: "cancel.png"), landscapeImagePhone: UIImage(named: "cancel.png"), style: UIBarButtonItemStyle.plain, target: self, action: #selector(cancelSignIn(_:)))
         self.navBar.tintColor = UIColor(red: (98/255.0), green: (90/255.0), blue: (151/255.0), alpha: 1.0)
         
         // --------------------------------------------------------------------------------------
         
 
         // Dismiss keyboard on tap --------------------------------------------------------------
-        
-        let tap: UITapGestureRecognizer = UITapGestureRecognizer(target: self, action: "dismissKeyboard")
+
+        let tap: UITapGestureRecognizer = UITapGestureRecognizer(target: self, action: #selector(dismissKeyboard))
         view.addGestureRecognizer(tap)
-        NSNotificationCenter.defaultCenter().addObserver(self, selector: Selector("keyboardWasShown:"), name:UIKeyboardWillShowNotification, object: nil);
-        NSNotificationCenter.defaultCenter().addObserver(self, selector: Selector("keyboardWasHidden:"), name:UIKeyboardWillHideNotification, object: nil);
-        
+        NotificationCenter.default.addObserver(self, selector: #selector(keyboardWasShown(_:)), name: UIKeyboard.willShowNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(keyboardWasHidden(_:)), name: UIKeyboard.willHideNotification, object: nil)
+
         // --------------------------------------------------------------------------------------
         
         
@@ -122,7 +122,7 @@ class SignInViewController: UIViewController, UITextFieldDelegate {
             self.darkLoadingView.hidden = false
             self.view.addSubview(activityIndicator)
             self.activityIndicator.startAnimating()
-            UIApplication.sharedApplication().beginIgnoringInteractionEvents()
+            UIApplication.shared.beginIgnoringInteractionEvents()
         
             self.ref.authUser(self.emailAddress.text, password: self.password.text) {
                 error, authData in
@@ -164,7 +164,7 @@ class SignInViewController: UIViewController, UITextFieldDelegate {
                 
                 self.darkLoadingView.hidden = true
                 self.activityIndicator.stopAnimating()
-                UIApplication.sharedApplication().endIgnoringInteractionEvents()
+                UIApplication.shared.endIgnoringInteractionEvents()
             }
             
             // --------------------------------------------------------------------------------------
@@ -172,7 +172,7 @@ class SignInViewController: UIViewController, UITextFieldDelegate {
         }
     }
 
-    func cancelSignIn(sender: UIBarButtonItem) {
+    @objc func cancelSignIn(_ sender: UIBarButtonItem) {
         self.dismissViewControllerAnimated(true, completion: nil)
     }
     
@@ -191,16 +191,16 @@ class SignInViewController: UIViewController, UITextFieldDelegate {
     
     // --------------------------------------------------------------------------------------
     
-    func keyboardWasShown(notification: NSNotification) {
-        var info = notification.userInfo!
-        let keyboardFrame: CGRect = (info[UIKeyboardFrameEndUserInfoKey] as! NSValue).CGRectValue()
+    @objc func keyboardWasShown(_ notification: NSNotification) {
+        guard let info = notification.userInfo else { return }
+        let keyboardFrame: CGRect = (info[UIResponder.keyboardFrameEndUserInfoKey] as! NSValue).cgRectValue
         
         UIView.animateWithDuration(1, animations: { () -> Void in
             self.bottomConstraint.constant = keyboardFrame.size.height
         })
     }
     
-    func keyboardWasHidden(notification: NSNotification) {
+    @objc func keyboardWasHidden(_ notification: NSNotification) {
         
         UIView.animateWithDuration(1, animations: { () -> Void in
             self.bottomConstraint.constant = 0

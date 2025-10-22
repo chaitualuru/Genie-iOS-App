@@ -22,8 +22,8 @@ class OrdersViewController: UITableViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        
-        UIApplication.sharedApplication().statusBarStyle = UIStatusBarStyle.LightContent
+
+        UIApplication.shared.statusBarStyle = UIStatusBarStyle.lightContent
         
         // remove extra lines below filled rows
         self.tableView.tableFooterView = UIView()
@@ -37,10 +37,10 @@ class OrdersViewController: UITableViewController {
         self.noOrdersLabel = UILabel()
         self.noOrdersLabel.translatesAutoresizingMaskIntoConstraints = false
         self.noOrdersLabel.text = "You have not placed any orders yet.\nAsk us for anything!"
-        self.noOrdersLabel.lineBreakMode = .ByWordWrapping
+        self.noOrdersLabel.lineBreakMode = .byWordWrapping
         self.noOrdersLabel.numberOfLines = 0
         self.noOrdersLabel.font = UIFont(name: "SFUIText-Regular", size: 15.5)
-        self.noOrdersLabel.textAlignment = NSTextAlignment.Center
+        self.noOrdersLabel.textAlignment = NSTextAlignment.center
         self.noOrdersLabel.textColor = UIColor(red: 52/255.0, green: 73/255.0, blue: 94/255.0, alpha: 1.0)
         self.noOrdersLabel.sizeToFit()
         self.view.addSubview(self.noOrdersLabel)
@@ -76,12 +76,13 @@ class OrdersViewController: UITableViewController {
             let category = snapshot.value["category"] as! String
 
             let order = Order(status: status, description: description, company: company, category: category, timestamp: timestamp)
-            
+
+
             self.orders.insert(order, atIndex: 0)
-            
-            dispatch_async(dispatch_get_main_queue(), {
+
+            DispatchQueue.main.async {
                 self.tableView.reloadData()
-            })
+            }
             
             if self.orders.count > 0 {
                 self.noOrdersLabel.hidden = true
@@ -117,13 +118,13 @@ class OrdersViewController: UITableViewController {
         else {
             cell.orderDescription.text = order.orderDescription()
         }
-        let dateFormatter = NSDateFormatter()
-        dateFormatter.timeStyle = .ShortStyle
+        let dateFormatter = DateFormatter()
+        dateFormatter.timeStyle = .short
         dateFormatter.dateFormat = "MMM d, y | h:mm a"
-        let formattedDateTime = dateFormatter.stringFromDate(order.date())
+        let formattedDateTime = dateFormatter.string(from: order.date())
         cell.dateAndTimeOfOrder.text = formattedDateTime
         var statusString = order.status()
-        statusString.replaceRange(statusString.startIndex...statusString.startIndex, with: String(statusString[statusString.startIndex]).capitalizedString)
+        statusString.replaceSubrange(statusString.startIndex...statusString.startIndex, with: String(statusString[statusString.startIndex]).capitalized)
         cell.statusOfOrder.text = statusString
         cell.categoryImageOfOrder.image = UIImage(named: order.category().lowercaseString)
 

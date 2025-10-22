@@ -47,7 +47,7 @@ class HomeViewController: JSQMessagesViewController, UIImagePickerControllerDele
     func cacheMessages() {
         var allMessageIds = ""
         var counter = 0
-        for var index = messages.count - 1; index >= 0; index-- {
+        for index in stride(from: messages.count - 1, through: 0, by: -1) {
             if (counter > 20) {
                 break;
             }
@@ -57,11 +57,11 @@ class HomeViewController: JSQMessagesViewController, UIImagePickerControllerDele
                 imageCache.set(value: media.image, key: message.messageId())
             }
             let timestamp = message.date().timeIntervalSince1970
-            
+
             textCache.set(value: message.text() + " ~|~ " + String(message.isMediaMessage()) + " ~|~ " + String(message.sentByUser()!) + " ~|~ " + String(timestamp), key: message.messageId())
-            
+
             allMessageIds = allMessageIds + "," + message.messageId()
-            counter++
+            counter += 1
         }
         textCache.set(value: allMessageIds, key: "allMessageIds")
         textCache.set(value: self.senderId, key: "uid")
@@ -74,7 +74,7 @@ class HomeViewController: JSQMessagesViewController, UIImagePickerControllerDele
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        UIApplication.sharedApplication().statusBarStyle = UIStatusBarStyle.LightContent
+        UIApplication.shared.statusBarStyle = UIStatusBarStyle.lightContent
         self.collectionView?.contentInset = UIEdgeInsetsMake(0, 0, 130, 0);
         
         self.view.layer.borderWidth = 0.3
@@ -117,12 +117,12 @@ class HomeViewController: JSQMessagesViewController, UIImagePickerControllerDele
         // setup remote notifications --------------------------------------------------------------
         switch(getMajorSystemVersion()) {
         case 7:
-            UIApplication.sharedApplication().registerForRemoteNotificationTypes([.Alert, .Sound])
-            UIApplication.sharedApplication().registerForRemoteNotifications()
+            UIApplication.shared.registerForRemoteNotificationTypes([.alert, .sound])
+            UIApplication.shared.registerForRemoteNotifications()
         default:
-            let notificationSettings = UIUserNotificationSettings(forTypes: [.Alert, .Sound], categories: nil)
-            UIApplication.sharedApplication().registerUserNotificationSettings(notificationSettings)
-            UIApplication.sharedApplication().registerForRemoteNotifications()
+            let notificationSettings = UIUserNotificationSettings(forTypes: [.alert, .sound], categories: nil)
+            UIApplication.shared.registerUserNotificationSettings(notificationSettings)
+            UIApplication.shared.registerForRemoteNotifications()
         }
         // --------------------------------------------------------------------------------------
         
@@ -226,11 +226,11 @@ class HomeViewController: JSQMessagesViewController, UIImagePickerControllerDele
         self.helperFoot = UILabel()
         self.helperFoot.translatesAutoresizingMaskIntoConstraints = false
         self.helperFoot.numberOfLines = 0
-        self.helperFoot.lineBreakMode = NSLineBreakMode.ByWordWrapping
+        self.helperFoot.lineBreakMode = NSLineBreakMode.byWordWrapping
         self.helperFoot.font = UIFont(name: "SFUIText-Medium", size: 15.5)
-        self.helperFoot.textAlignment = NSTextAlignment.Center
+        self.helperFoot.textAlignment = NSTextAlignment.center
         let mainString = "Swipe left for more!"
-        let range = (mainString as NSString).rangeOfString("Swipe left for more!")
+        let range = (mainString as NSString).range(of: "Swipe left for more!")
         let attributedString = NSMutableAttributedString(string:mainString)
         attributedString.addAttribute(NSForegroundColorAttributeName, value: UIColor(red: 52/255.0, green: 73/255.0, blue: 94/255.0, alpha: 1.0), range: range)
         self.helperFoot.attributedText = attributedString
@@ -287,10 +287,10 @@ class HomeViewController: JSQMessagesViewController, UIImagePickerControllerDele
         
         
         // Dismiss keyboard on tap --------------------------------------------------------------
-        
-        let tap: UITapGestureRecognizer = UITapGestureRecognizer(target: self, action: "dismissKeyboard")
+
+        let tap: UITapGestureRecognizer = UITapGestureRecognizer(target: self, action: #selector(dismissKeyboard))
         self.view.addGestureRecognizer(tap)
-        
+
         // --------------------------------------------------------------------------------------
         
         textCache.fetch(key: "uid").onSuccess { uid in
@@ -299,16 +299,16 @@ class HomeViewController: JSQMessagesViewController, UIImagePickerControllerDele
                     if data == "" {
                         self.setupMessages()
                     } else {
-                        let allMessageIds = data.componentsSeparatedByString(",")
-                        for var index = 0; index < allMessageIds.count; ++index  {
+                        let allMessageIds = data.components(separatedBy: ",")
+                        for index in 0..<allMessageIds.count {
                             let id = allMessageIds[index]
                             self.textCache.fetch(key: id).onSuccess { data in
-                                let messageComponents = data.componentsSeparatedByString(" ~|~ ")
+                                let messageComponents = data.components(separatedBy: " ~|~ ")
                                 let messageId = id
                                 var message: Message!
                                 let text = messageComponents[0]
-                                let timestamp : NSTimeInterval = (messageComponents[3] as NSString).doubleValue
-                                let date = NSDate(timeIntervalSince1970: timestamp)
+                                let timestamp : TimeInterval = Double(messageComponents[3]) ?? 0.0
+                                let date = Date(timeIntervalSince1970: timestamp)
                                 let sentByUser = NSString(string: messageComponents[2]).boolValue
                                 let isMediaMessage = NSString(string: messageComponents[1]).boolValue
                                 var sender = "notUser"
@@ -323,7 +323,7 @@ class HomeViewController: JSQMessagesViewController, UIImagePickerControllerDele
                                         self.messages.insert(message, atIndex: 0)
 
                                         if (self.messages.count == allMessageIds.count - 1) {
-                                            self.messages.sortInPlace({ $0.date().timeIntervalSince1970 < $1.date().timeIntervalSince1970 })
+                                            self.messages.sort(by: { $0.date().timeIntervalSince1970 < $1.date().timeIntervalSince1970 })
                                             self.finishReceivingMessage()
 //                                            print("Cache Fetched")
                                             self.appointmentHelp.hidden = true
@@ -338,7 +338,7 @@ class HomeViewController: JSQMessagesViewController, UIImagePickerControllerDele
                                     self.messages.insert(message, atIndex: 0)
                                     if (self.messages.count == allMessageIds.count - 1) {
 //                                        print("Cache Fetched")
-                                        self.messages.sortInPlace({ $0.date().timeIntervalSince1970 < $1.date().timeIntervalSince1970 })
+                                        self.messages.sort(by: { $0.date().timeIntervalSince1970 < $1.date().timeIntervalSince1970 })
                                         self.appointmentHelp.hidden = true
                                         self.furnitureHelp.hidden = true
                                         self.reminderHelp.hidden = true
@@ -362,12 +362,12 @@ class HomeViewController: JSQMessagesViewController, UIImagePickerControllerDele
             print("messages")
             self.setupMessages()
         }
-        
-        NSTimer.scheduledTimerWithTimeInterval(15.0, target: self, selector: Selector("cacheMessages"), userInfo: nil, repeats: true)
+
+        Timer.scheduledTimer(timeInterval: 15.0, target: self, selector: #selector(cacheMessages), userInfo: nil, repeats: true)
     }
     
     func getMajorSystemVersion() -> Int {
-        return Int(UIDevice.currentDevice().systemVersion.componentsSeparatedByString(".")[0])!
+        return Int(UIDevice.current.systemVersion.components(separatedBy: ".")[0])!
     }
     
     override func collectionView(collectionView: JSQMessagesCollectionView!, didTapCellAtIndexPath indexPath: NSIndexPath!, touchLocation: CGPoint) {
@@ -453,7 +453,7 @@ class HomeViewController: JSQMessagesViewController, UIImagePickerControllerDele
                     print("snapshot nil")
                     self.collectionView!.pullToRefreshView.stopAnimating()
                 }
-                dispatch_async(dispatch_get_main_queue(), {
+                DispatchQueue.main.async {
                     self.automaticallyScrollsToMostRecentMessage = true
                     if counter == 0 {
                         let alertController = UIAlertController(title: "", message: "No more messages.", preferredStyle: .Alert)
@@ -466,7 +466,7 @@ class HomeViewController: JSQMessagesViewController, UIImagePickerControllerDele
                     } else {
                         self.collectionView!.pullToRefreshView.stopAnimating()
                     }
-                })
+                }
                 self.finishReceivingMessageAnimated(false)
             }, withCancelBlock: {error in
                 print(error)
@@ -767,9 +767,9 @@ class HomeViewController: JSQMessagesViewController, UIImagePickerControllerDele
         updateMessageRef.updateChildValues([
             "deleted_by_user": true
             ])
-        
-        self.messages.removeAtIndex(indexPath.item)
-        collectionView.deleteItemsAtIndexPaths([indexPath])
+
+        self.messages.remove(at: indexPath.item)
+        collectionView.deleteItems(at: [indexPath])
 
         if self.messages.count == 0 {
             self.appointmentHelp.hidden = false

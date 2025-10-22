@@ -24,23 +24,23 @@ class RegisterViewController: UIViewController, UITextFieldDelegate {
     var ref: Firebase!
     
     override func viewWillDisappear(animated: Bool) {
-        UIApplication.sharedApplication().statusBarStyle = UIStatusBarStyle.LightContent
+        UIApplication.shared.statusBarStyle = UIStatusBarStyle.lightContent
     }
-    
+
     override func viewDidLoad() {
         super.viewDidLoad()
-        
-        UIApplication.sharedApplication().statusBarStyle = UIStatusBarStyle.Default
+
+        UIApplication.shared.statusBarStyle = UIStatusBarStyle.default
         
         ref = Firebase(url:"https://getgenie.firebaseio.com/")
         
         // Dismiss keyboard on tap --------------------------------------------------------------
-        
-        let tap: UITapGestureRecognizer = UITapGestureRecognizer(target: self, action: "dismissKeyboard")
+
+        let tap: UITapGestureRecognizer = UITapGestureRecognizer(target: self, action: #selector(dismissKeyboard))
         view.addGestureRecognizer(tap)
-        NSNotificationCenter.defaultCenter().addObserver(self, selector: Selector("keyboardWasShown:"), name:UIKeyboardWillShowNotification, object: nil);
-        NSNotificationCenter.defaultCenter().addObserver(self, selector: Selector("keyboardWasHidden:"), name:UIKeyboardWillHideNotification, object: nil);
-        
+        NotificationCenter.default.addObserver(self, selector: #selector(keyboardWasShown(_:)), name: UIKeyboard.willShowNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(keyboardWasHidden(_:)), name: UIKeyboard.willHideNotification, object: nil)
+
         // --------------------------------------------------------------------------------------
         
         
@@ -101,7 +101,7 @@ class RegisterViewController: UIViewController, UITextFieldDelegate {
             presentViewController(alertController, animated: true, completion: nil)
 
         }
-        else if password.text?.characters.count < 5 {
+        else if password.text?.count ?? 0 < 5 {
             let alertController = UIAlertController(title: "", message: "The password must be at least 5 characters long.", preferredStyle: .Alert)
             
             let okAction = UIAlertAction(title: "OK", style: .Default, handler: nil)
@@ -110,7 +110,7 @@ class RegisterViewController: UIViewController, UITextFieldDelegate {
             
             presentViewController(alertController, animated: true, completion: nil)
         }
-        else if username.text?.characters.count < 4 {
+        else if username.text?.count ?? 0 < 4 {
             let alertController = UIAlertController(title: "", message: "The username must be at least 4 characters long.", preferredStyle: .Alert)
             
             let okAction = UIAlertAction(title: "OK", style: .Default, handler: nil)
@@ -135,7 +135,7 @@ class RegisterViewController: UIViewController, UITextFieldDelegate {
             self.activityIndicator.color = UIColor.whiteColor()
             self.view.addSubview(self.activityIndicator)
             self.activityIndicator.startAnimating()
-            UIApplication.sharedApplication().beginIgnoringInteractionEvents()
+            UIApplication.shared.beginIgnoringInteractionEvents()
 
             let usersRef = self.ref.childByAppendingPath("users")
             usersRef.queryOrderedByChild("username").queryEqualToValue(self.username.text).observeSingleEventOfType(.Value, withBlock: { snapshot in
@@ -144,7 +144,7 @@ class RegisterViewController: UIViewController, UITextFieldDelegate {
                         if snapshot.value is NSNull {
                             self.darkLoadingView.hidden = true
                             self.activityIndicator.stopAnimating()
-                            UIApplication.sharedApplication().endIgnoringInteractionEvents()
+                            UIApplication.shared.endIgnoringInteractionEvents()
                             self.performSegueWithIdentifier("VERIFY", sender: self)
                         }
                         else {
@@ -156,7 +156,7 @@ class RegisterViewController: UIViewController, UITextFieldDelegate {
                             
                             self.darkLoadingView.hidden = true
                             self.activityIndicator.stopAnimating()
-                            UIApplication.sharedApplication().endIgnoringInteractionEvents()
+                            UIApplication.shared.endIgnoringInteractionEvents()
                             
                             self.presentViewController(alertController, animated: true, completion: nil)
                         }
@@ -173,7 +173,7 @@ class RegisterViewController: UIViewController, UITextFieldDelegate {
                     
                     self.darkLoadingView.hidden = true
                     self.activityIndicator.stopAnimating()
-                    UIApplication.sharedApplication().endIgnoringInteractionEvents()
+                    UIApplication.shared.endIgnoringInteractionEvents()
                     
                     self.presentViewController(alertController, animated: true, completion: nil)
                 }
@@ -215,9 +215,9 @@ class RegisterViewController: UIViewController, UITextFieldDelegate {
     // --------------------------------------------------------------------------------------
     
     
-    func keyboardWasShown(notification: NSNotification) {
-        var info = notification.userInfo!
-        let keyboardFrame: CGRect = (info[UIKeyboardFrameEndUserInfoKey] as! NSValue).CGRectValue()
+    @objc func keyboardWasShown(_ notification: NSNotification) {
+        guard let info = notification.userInfo else { return }
+        let keyboardFrame: CGRect = (info[UIResponder.keyboardFrameEndUserInfoKey] as! NSValue).cgRectValue
         
         UIView.animateWithDuration(1, animations: { () -> Void in
             self.bottomConstraint.constant = keyboardFrame.size.height
@@ -235,7 +235,7 @@ class RegisterViewController: UIViewController, UITextFieldDelegate {
         }
     }
     
-    func keyboardWasHidden(notification: NSNotification) {
+    @objc func keyboardWasHidden(_ notification: NSNotification) {
         
         UIView.animateWithDuration(1, animations: { () -> Void in
             self.bottomConstraint.constant = 0

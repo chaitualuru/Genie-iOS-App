@@ -34,16 +34,16 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             // setup remote notifications --------------------------------------------------------------
             switch(getMajorSystemVersion()) {
             case 7:
-                application.registerForRemoteNotificationTypes([.Alert, .Sound])
+                application.registerForRemoteNotificationTypes([.alert, .sound])
                 application.registerForRemoteNotifications()
             default:
-                let notificationSettings = UIUserNotificationSettings(forTypes: [.Alert, .Sound], categories: nil)
+                let notificationSettings = UIUserNotificationSettings(forTypes: [.alert, .sound], categories: nil)
                 application.registerUserNotificationSettings(notificationSettings)
                 application.registerForRemoteNotifications()
             }
             // --------------------------------------------------------------------------------------
-        
-            window = UIWindow(frame: UIScreen.mainScreen().bounds)
+
+            window = UIWindow(frame: UIScreen.main.bounds)
             window!.rootViewController = MySwipeVC()
             window!.makeKeyAndVisible()
         }
@@ -61,9 +61,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
     
     // successfully registered for push
-    func application(application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: NSData) {
-        let trimEnds = deviceToken.description.stringByTrimmingCharactersInSet(NSCharacterSet(charactersInString: "<>"))
-        let cleanToken = trimEnds.stringByReplacingOccurrencesOfString(" ", withString: "")
+    func application(application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        let trimEnds = deviceToken.description.trimmingCharacters(in: CharacterSet(charactersIn: "<>"))
+        let cleanToken = trimEnds.replacingOccurrences(of: " ", with: "")
         
         if self.ref.authData != nil {
             let userRef = self.ref.childByAppendingPath("users/" + self.ref.authData.uid)
@@ -135,21 +135,21 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
     
     func getMajorSystemVersion() -> Int {
-        return Int(UIDevice.currentDevice().systemVersion.componentsSeparatedByString(".")[0])!
+        return Int(UIDevice.current.systemVersion.components(separatedBy: ".")[0])!
     }
 
     // MARK: - Core Data stack
 
-    lazy var applicationDocumentsDirectory: NSURL = {
+    lazy var applicationDocumentsDirectory: URL = {
         // The directory the application uses to store the Core Data store file. This code uses a directory named "com.getgenie.Genie" in the application's documents Application Support directory.
-        let urls = NSFileManager.defaultManager().URLsForDirectory(.DocumentDirectory, inDomains: .UserDomainMask)
+        let urls = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)
         return urls[urls.count-1]
     }()
 
     lazy var managedObjectModel: NSManagedObjectModel = {
         // The managed object model for the application. This property is not optional. It is a fatal error for the application not to be able to find and load its model.
-        let modelURL = NSBundle.mainBundle().URLForResource("Genie", withExtension: "momd")!
-        return NSManagedObjectModel(contentsOfURL: modelURL)!
+        let modelURL = Bundle.main.url(forResource: "Genie", withExtension: "momd")!
+        return NSManagedObjectModel(contentsOf: modelURL)!
     }()
 
     lazy var persistentStoreCoordinator: NSPersistentStoreCoordinator = {
@@ -180,7 +180,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     lazy var managedObjectContext: NSManagedObjectContext = {
         // Returns the managed object context for the application (which is already bound to the persistent store coordinator for the application.) This property is optional since there are legitimate error conditions that could cause the creation of the context to fail.
         let coordinator = self.persistentStoreCoordinator
-        var managedObjectContext = NSManagedObjectContext(concurrencyType: .MainQueueConcurrencyType)
+        var managedObjectContext = NSManagedObjectContext(concurrencyType: .mainQueueConcurrencyType)
         managedObjectContext.persistentStoreCoordinator = coordinator
         return managedObjectContext
     }()

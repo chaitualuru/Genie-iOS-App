@@ -41,16 +41,16 @@ class MobileViewController: UIViewController, UITextFieldDelegate {
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        UIApplication.sharedApplication().statusBarStyle = UIStatusBarStyle.LightContent
+        UIApplication.shared.statusBarStyle = UIStatusBarStyle.lightContent
         
         
         self.ref = Firebase(url: "https://getgenie.firebaseio.com/")
 
         // Dismiss keyboard on tap --------------------------------------------------------------
-        
-        let tap: UITapGestureRecognizer = UITapGestureRecognizer(target: self, action: "dismissKeyboard")
+
+        let tap: UITapGestureRecognizer = UITapGestureRecognizer(target: self, action: #selector(dismissKeyboard))
         view.addGestureRecognizer(tap)
-        
+
         // --------------------------------------------------------------------------------------
         
 
@@ -73,7 +73,7 @@ class MobileViewController: UIViewController, UITextFieldDelegate {
         self.view.addSubview(activityIndicator)
         self.activityIndicator.startAnimating()
         self.darkLoadingView.hidden = false
-        UIApplication.sharedApplication().beginIgnoringInteractionEvents()
+        UIApplication.shared.beginIgnoringInteractionEvents()
         VerifyClient.checkPinCode(self.verificationCode.text!)
     }
     
@@ -85,10 +85,11 @@ class MobileViewController: UIViewController, UITextFieldDelegate {
     @IBAction func sendCode(sender: AnyObject) {
         
         // Send sms nexmo -----------------------------------------------------------------------
-        
+
+
         self.storedNumber = self.mobileNumber.text!
-        
-        if self.storedNumber.characters.count != 10 {
+
+        if self.storedNumber.count != 10 {
             let alertController = UIAlertController(title: "", message: "Mobile number must be 10 characters long.", preferredStyle: .Alert)
             
             let okAction = UIAlertAction(title: "OK", style: .Default, handler: nil)
@@ -107,8 +108,8 @@ class MobileViewController: UIViewController, UITextFieldDelegate {
                             
                             self.canResend = false
                             self.canCancel = false
-                            
-                            self.loadOptionsTimer = NSTimer.scheduledTimerWithTimeInterval(30.0, target: self, selector: "loadOptions", userInfo: nil, repeats: false)
+
+                            self.loadOptionsTimer = Timer.scheduledTimer(timeInterval: 30.0, target: self, selector: #selector(loadOptions), userInfo: nil, repeats: false)
                         },
                         onUserVerified: {
                             self.verifiedMobile()
@@ -117,7 +118,7 @@ class MobileViewController: UIViewController, UITextFieldDelegate {
                             self.activityIndicator.stopAnimating()
                             self.darkLoadingView.hidden = true
                             self.canCancel = true
-                            UIApplication.sharedApplication().endIgnoringInteractionEvents()
+                            UIApplication.shared.endIgnoringInteractionEvents()
                             switch error {
                                 /** Number is invalid. Either:
                                 1. Number is missing or not a real number (in international or local format).
@@ -289,10 +290,11 @@ class MobileViewController: UIViewController, UITextFieldDelegate {
                     UIView.transitionWithView(self.next, duration: 0.2, options: UIViewAnimationOptions.TransitionCrossDissolve, animations: nil, completion: nil)
                     self.next.hidden = true
                     
-                    
-                    UIView.transitionWithView(self.codeSent, duration: 1.0, options: .TransitionCrossDissolve, animations: nil, completion: nil)
+
+
+                    UIView.transitionWithView(self.codeSent, duration: 1.0, options: .transitionCrossDissolve, animations: nil, completion: nil)
                     self.codeSent.hidden = false
-                    NSTimer.scheduledTimerWithTimeInterval(5.0, target: self, selector: "sentCode", userInfo: nil, repeats: false)
+                    Timer.scheduledTimer(timeInterval: 5.0, target: self, selector: #selector(sentCode), userInfo: nil, repeats: false)
                     
                     UIView.transitionWithView(self.verificationCode, duration: 1.0, options: UIViewAnimationOptions.TransitionCrossDissolve, animations: nil, completion: nil)
                     self.verificationCode.hidden = false
@@ -319,10 +321,11 @@ class MobileViewController: UIViewController, UITextFieldDelegate {
                     let okAction = UIAlertAction(title: "OK", style: .Default, handler: nil)
                     alertController.addAction(okAction)
                     self.presentViewController(alertController, animated: true, completion: nil)
-                    
+
+
                     self.darkLoadingView.hidden = true
                     self.activityIndicator.stopAnimating()
-                    UIApplication.sharedApplication().endIgnoringInteractionEvents()
+                    UIApplication.shared.endIgnoringInteractionEvents()
                     
                 }
                 }, withCancelBlock: { error in
@@ -342,10 +345,11 @@ class MobileViewController: UIViewController, UITextFieldDelegate {
             withValueCompletionBlock: { error, result in
                 if error != nil {
                     if let errorCode = FAuthenticationError(rawValue: error.code) {
-                        
+
+
                         self.activityIndicator.stopAnimating()
                         self.darkLoadingView.hidden = true
-                        UIApplication.sharedApplication().endIgnoringInteractionEvents()
+                        UIApplication.shared.endIgnoringInteractionEvents()
                         
                         switch (errorCode) {
                         case .EmailTaken:
@@ -376,10 +380,11 @@ class MobileViewController: UIViewController, UITextFieldDelegate {
                     self.ref.authUser(self.emailAddress, password: self.password) {
                         error, authData in
                         if error != nil {
-                            
+
+
                             self.activityIndicator.stopAnimating()
                             self.darkLoadingView.hidden = true
-                            UIApplication.sharedApplication().endIgnoringInteractionEvents()
+                            UIApplication.shared.endIgnoringInteractionEvents()
                             
                             print("Logging in failed after successfully verifying mobile number")
                             
@@ -408,11 +413,12 @@ class MobileViewController: UIViewController, UITextFieldDelegate {
                             self.storedNumber = ""
                             
                             uidRef.setValue(newUser)
-                            
+
+
                             self.activityIndicator.stopAnimating()
                             self.darkLoadingView.hidden = true
-                            UIApplication.sharedApplication().endIgnoringInteractionEvents()
-                            
+                            UIApplication.shared.endIgnoringInteractionEvents()
+
                             self.presentViewController(MySwipeVC(), animated: true, completion: nil)
                         }
                     }
@@ -430,7 +436,7 @@ class MobileViewController: UIViewController, UITextFieldDelegate {
             self.view.addSubview(activityIndicator)
             self.activityIndicator.startAnimating()
             self.darkLoadingView.hidden = false
-            UIApplication.sharedApplication().beginIgnoringInteractionEvents()
+            UIApplication.shared.beginIgnoringInteractionEvents()
             self.canCancel = false
             VerifyClient.cancelVerification({error in
                 if let error = error {
@@ -438,10 +444,11 @@ class MobileViewController: UIViewController, UITextFieldDelegate {
                 }
                 
                 print("cancelled verification request")
-                
+
+
                 self.activityIndicator.stopAnimating()
                 self.darkLoadingView.hidden = true
-                UIApplication.sharedApplication().endIgnoringInteractionEvents()
+                UIApplication.shared.endIgnoringInteractionEvents()
                 
                 UIView.transitionWithView(self.next, duration: 1.0, options: UIViewAnimationOptions.TransitionCrossDissolve, animations: nil, completion: nil)
                 self.next.hidden = false
@@ -507,7 +514,7 @@ class MobileViewController: UIViewController, UITextFieldDelegate {
                             self.activityIndicator.stopAnimating()
                             self.darkLoadingView.hidden = true
                             self.canCancel = true
-                            UIApplication.sharedApplication().endIgnoringInteractionEvents()
+                            UIApplication.shared.endIgnoringInteractionEvents()
                             switch error {
                                 /** Number is invalid. Either:
                                 1. Number is missing or not a real number (in international or local format).
@@ -677,11 +684,12 @@ class MobileViewController: UIViewController, UITextFieldDelegate {
             
             UIView.transitionWithView(self.resendVerificationCode, duration: 0.2, options: UIViewAnimationOptions.TransitionCrossDissolve, animations: nil, completion: nil)
             self.resendVerificationCode.hidden = true
-            
-            UIView.transitionWithView(self.verificationCodeSent, duration: 1.0, options: UIViewAnimationOptions.TransitionCrossDissolve, animations: nil, completion: nil)
+
+
+            UIView.transitionWithView(self.verificationCodeSent, duration: 1.0, options: UIViewAnimationOptions.transitionCrossDissolve, animations: nil, completion: nil)
             self.verificationCodeSent.hidden = false
-            
-            resendTimer = NSTimer.scheduledTimerWithTimeInterval(30.0, target: self, selector: "resent", userInfo: nil, repeats: false)
+
+            resendTimer = Timer.scheduledTimer(timeInterval: 30.0, target: self, selector: #selector(resent), userInfo: nil, repeats: false)
         } else {
             let alertController = UIAlertController(title: "", message: "Please wait 30 seconds before requesting a resend.", preferredStyle: .Alert)
             
